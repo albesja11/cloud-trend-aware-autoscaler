@@ -1,0 +1,64 @@
+# CI: on every push to main and every pull request, run the unit tests and build both images.
+# Week 4: add a job that pushes to Amazon ECR and deploys to EKS on main.
+#
+# Keep the job IDs "test" and "build": the branch rules for main require checks with these names.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # adds a "Run workflow" button on the Actions tab
+
+# A new push to the same branch cancels the older, now-pointless run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          # Cache pip downloads. requirements-dev.txt pulls in the other two files with -r,
+          # so all three go into the cache key; changing any of them refreshes the cache.
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            app/requirements.txt
+            autoscaler/requirements.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      # Docker layer cache stored in GitHub Actions: the pip install layer is reused
+      # until a requirements.txt or Dockerfile changes.
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: app
+          tags: web:ci
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      - name: Build autoscaler image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: autoscaler/Dockerfile
+          tags: autoscaler:ci
+          push: false
+          cache-from: type=gha,scope=autoscaler
+          cache-to: type=gha,mode=max,scope=autoscaler
