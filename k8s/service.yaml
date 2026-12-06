@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoscaling-service
+  labels:
+    app: autoscaling-app
+spec:
+  selector:
+    app: autoscaling-app
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 5000
+  type: ClusterIP
+
+
