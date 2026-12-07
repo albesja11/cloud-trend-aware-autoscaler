@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autoscaling-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: autoscaling-app
+  template:
+    metadata:
+      labels:
+        app: autoscaling-app
+    spec:
+      containers:
+        - name: autoscaling-app
+          image: autoscaling-app:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
