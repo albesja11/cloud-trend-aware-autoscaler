@@ -1,0 +1,99 @@
+from dataclasses import dataclass
+import math
+
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+# recreation of the algorithm from the paper 
+@dataclass
+class Params:
+    request_pod: float = 20.0  # requests/s one pod can handle (requestpod)
+    k_under: float = 1.2       # shortage tolerance (kunder)
+    k_over: float = 0.8        # oversupply tolerance (kover)
+    k_std: float = 3.0         # tolerable fluctuation within a period (kstd)
+    n_under: int = 2           # acceptable number of shortage points (nunder)
+    n_over: int = 2            # acceptable number of oversupply points (nover)
+    cooldown: int = 4          # periods to wait after a correction (CDT reset value)
+    min_pods: int = 1
+    max_pods: int = 10
+
+
+@dataclass
+class State:
+    cdt: int = 0   # cooling-down time left
+    flag: int = 0  # consecutive periods with an abnormal fluctuation
+
+
+@dataclass
+class Observation:
+    requests: list[float]  # requests/s at each sample point in the period
+    under: int             # under_t: points where throughput << requests (Eq. 2)
+    over: int              # over_t: points where requests << capacity (Eq. 3)
+
+
+def trend_direction(samples: list[float], min_slope: float = 0.5) -> str:
+    x = np.arange(len(samples)).reshape(-1, 1)
+    slope = LinearRegression().fit(x, np.asarray(samples)).coef_[0]
+    if slope > min_slope:
+        return "up"
+    if slope < -min_slope:
+        return "down"
+    return "flat"
+
+
+def pods_for(rate: float, p: Params) -> int:
+    return math.ceil(rate / p.request_pod)
+
+
+def detect_trend(pred: list[float], obs: Observation, current_pods: int,
+                 state: State, p: Params = Params()) -> int:
+    # Input guards (not part of Algorithm 1). Bad data leaves the pod count as it is.
+    if p.request_pod <= 0:
+        raise ValueError(f"Params.request_pod must be > 0, got {p.request_pod}")
+    if len(pred) < 2 or not all(math.isfinite(v) for v in pred):
+        return current_pods
+    if len(obs.requests) == 0:
+        return current_pods
+    pred = [max(0.0, float(v)) for v in pred]   
+
+    mean_t = float(np.mean(obs.requests))
+    std_t = float(np.std(obs.requests))
+    pods = pods_for(pred[1], p)
+
+    # Lines 1-3: cooling down, keep the current pod count.
+    if state.cdt > 0:
+        state.cdt -= 1
+        return max(p.min_pods, min(p.max_pods, current_pods))
+
+    # Lines 5-30: possible resource shortage.
+    if obs.under > p.n_under:
+        if mean_t <= p.k_under * pred[0] and std_t > p.k_std:
+            state.flag += 1                                      # prediction OK, but bumpy
+        elif mean_t <= p.k_under * pred[0]:
+            state.flag = 0                                       # stable/within tolerance
+        elif mean_t > p.k_under * pred[0] and std_t > p.k_std:
+            if trend_direction(obs.requests) == "up":
+                pods = pods_for(mean_t + std_t, p)               # rising: plan for the peak
+            else:
+                state.flag += 1                                  # chaotic: watch another period
+        elif mean_t > p.k_under * pred[0] and std_t <= p.k_std:
+            state.cdt, state.flag = p.cooldown, 0
+            pods = pods_for(mean_t, p)                           # stable but under-predicted
+
+        if state.flag == 2:                                      # bumpy two periods running
+            pods = pods_for(mean_t + std_t, p)
+            state.cdt, state.flag = p.cooldown, 0
+    else:
+        state.flag = 0
+
+    # Lines 31-43: possible oversupply. Only scale down on a clear, stable fall.
+    if obs.over > p.n_over:
+        if mean_t < p.k_over * pred[0] and std_t > p.k_std:
+            if trend_direction(obs.requests) == "down":
+                state.cdt = p.cooldown
+                pods = pods_for(mean_t + std_t, p)
+        elif mean_t < p.k_over * pred[0] and std_t <= p.k_std:
+            state.cdt = p.cooldown
+            pods = pods_for(mean_t, p)
+
+    return max(p.min_pods, min(p.max_pods, pods))
