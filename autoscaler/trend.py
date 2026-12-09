@@ -47,7 +47,15 @@ def pods_for(rate: float, p: Params) -> int:
 
 def detect_trend(pred: list[float], obs: Observation, current_pods: int,
                  state: State, p: Params = Params()) -> int:
-   
+    # Input guards (not part of Algorithm 1). Bad data leaves the pod count as it is.
+    if p.request_pod <= 0:
+        raise ValueError(f"Params.request_pod must be > 0, got {p.request_pod}")
+    if len(pred) < 2 or not all(math.isfinite(v) for v in pred):
+        return current_pods
+    if len(obs.requests) == 0:
+        return current_pods
+    pred = [max(0.0, float(v)) for v in pred]   
+
     mean_t = float(np.mean(obs.requests))
     std_t = float(np.std(obs.requests))
     pods = pods_for(pred[1], p)
@@ -59,14 +67,14 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
 
     # Lines 5-30: possible resource shortage.
     if obs.under > p.n_under:
-        if mean_t < p.k_under * pred[0] and std_t > p.k_std:
+        if mean_t <= p.k_under * pred[0] and std_t > p.k_std:
             state.flag += 1                                      # prediction OK, but bumpy
         elif mean_t > p.k_under * pred[0] and std_t > p.k_std:
             if trend_direction(obs.requests) == "up":
                 pods = pods_for(mean_t + std_t, p)               # rising: plan for the peak
             else:
                 state.flag += 1                                  # chaotic: watch another period
-        elif mean_t > p.k_under * pred[0] and std_t < p.k_std:
+        elif mean_t > p.k_under * pred[0] and std_t <= p.k_std:
             state.cdt, state.flag = p.cooldown, 0
             pods = pods_for(mean_t, p)                           # stable but under-predicted
 
@@ -82,7 +90,7 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
             if trend_direction(obs.requests) == "down":
                 state.cdt = p.cooldown
                 pods = pods_for(mean_t + std_t, p)
-        elif mean_t < p.k_over * pred[0] and std_t < p.k_std:
+        elif mean_t < p.k_over * pred[0] and std_t <= p.k_std:
             state.cdt = p.cooldown
             pods = pods_for(mean_t, p)
 

@@ -1,3 +1,7 @@
+import math
+
+import pytest
+
 from autoscaler.trend import Observation, Params, State, detect_trend, trend_direction
 
 P = Params(request_pod=20, k_std=3, n_under=2, n_over=2, max_pods=20)
@@ -56,3 +60,71 @@ def test_stable_fall_scales_down():  # lines 38-40
 def test_pods_clamped_to_max():
     obs = Observation(requests=[10_000] * 12, under=12, over=0)
     assert detect_trend([10, 10], obs, 2, State(), P) == P.max_pods
+
+
+# --- Input guards -----------------------------------------------------------
+
+NORMAL = Observation(requests=[60] * 12, under=0, over=0)
+
+
+@pytest.mark.parametrize("pred", [[], [60], [math.nan, 60], [60, math.inf], [60, -math.inf]])
+def test_bad_prediction_keeps_current_pods(pred):
+    state = State(cdt=0, flag=1)
+    assert detect_trend(pred, NORMAL, 3, state, P) == 3
+    assert state == State(cdt=0, flag=1)                     # state untouched
+
+
+def test_negative_prediction_treated_as_zero():
+    # pred[1] = -50 -> 0 -> 0 pods, clamped up to min_pods.
+    assert detect_trend([60, -50], NORMAL, 3, State(), P) == P.min_pods
+    # pred[0] = -50 -> 0: mean 60 > k_under * 0, stable -> under-prediction fix.
+    obs = Observation(requests=[60] * 12, under=8, over=0)
+    state = State()
+    assert detect_trend([-50, 60], obs, 3, state, P) == 3    # ceil(60/20)
+    assert state.cdt == P.cooldown
+
+
+def test_empty_requests_keeps_current_pods(recwarn):
+    obs = Observation(requests=[], under=5, over=5)
+    assert detect_trend([60, 100], obs, 3, State(), P) == 3
+    assert len(recwarn) == 0                                  # no numpy "mean of empty slice"
+
+
+@pytest.mark.parametrize("request_pod", [0, -20])
+def test_non_positive_request_pod_raises(request_pod):
+    bad = Params(request_pod=request_pod)
+    with pytest.raises(ValueError, match="request_pod"):
+        detect_trend([60, 100], NORMAL, 3, State(), bad)
+
+
+# --- Boundaries: an exact tie with a tolerance counts as tolerated -------------
+
+def test_mean_exactly_at_k_under_counts_as_prediction_ok():
+    # mean 60 == 1.2 * 50, std 10 > 3 -> "prediction OK, but bumpy" branch.
+    obs = Observation(requests=[50, 70] * 6, under=8, over=0)
+    assert P.k_under * 50 == 60.0
+    state = State()
+    pods = detect_trend([50, 60], obs, 3, state, P)
+    assert state.flag == 1
+    assert pods == 3                                          # trusts pred[1]: ceil(60/20)
+
+
+def test_std_exactly_at_k_std_counts_as_stable():
+    # mean 100 > 1.2 * 40, std == 3.0 -> "stable but under-predicted" branch.
+    obs = Observation(requests=[97, 103] * 6, under=8, over=0)
+    state = State()
+    pods = detect_trend([40, 40], obs, 2, state, P)
+    assert pods == 5                                          # ceil(100/20)
+    assert state.cdt == P.cooldown and state.flag == 0
+
+
+# --- Rising-trend correction leaves flag and cooldown alone (as in the paper) ---
+
+def test_rising_correction_does_not_reset_flag_or_cooldown():
+    rising = [40, 60, 80, 100, 120, 140, 160, 180]
+    obs = Observation(requests=rising, under=6, over=0)
+    state = State(cdt=0, flag=1)
+    pods = detect_trend([40, 40], obs, 2, state, P)
+    assert pods > 5                                           # peak-based correction ran
+    assert state.flag == 1                                    # not reset to 0
+    assert state.cdt == 0                                     # no cooldown started
