@@ -63,7 +63,7 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
     # Lines 1-3: cooling down, keep the current pod count.
     if state.cdt > 0:
         state.cdt -= 1
-        return current_pods
+        return max(p.min_pods, min(p.max_pods, current_pods))
 
     # Lines 5-30: possible resource shortage.
     if obs.under > p.n_under:
