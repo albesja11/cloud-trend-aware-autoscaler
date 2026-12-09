@@ -69,6 +69,8 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
     if obs.under > p.n_under:
         if mean_t <= p.k_under * pred[0] and std_t > p.k_std:
             state.flag += 1                                      # prediction OK, but bumpy
+        elif mean_t <= p.k_under * pred[0]:
+            state.flag = 0                                       # stable/within tolerance
         elif mean_t > p.k_under * pred[0] and std_t > p.k_std:
             if trend_direction(obs.requests) == "up":
                 pods = pods_for(mean_t + std_t, p)               # rising: plan for the peak
