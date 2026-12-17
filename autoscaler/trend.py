@@ -5,7 +5,7 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 
 # recreation of the algorithm from the paper 
-@dataclass
+@dataclass(frozen=True)  
 class Params:
     request_pod: float = 20.0  # requests/s one pod can handle (requestpod)
     k_under: float = 1.2       # shortage tolerance (kunder)
@@ -48,12 +48,14 @@ def pods_for(rate: float, p: Params) -> int:
 def detect_trend(pred: list[float], obs: Observation, current_pods: int,
                  state: State, p: Params = Params()) -> int:
     # Input guards (not part of Algorithm 1). Bad data leaves the pod count as it is.
-    if p.request_pod <= 0:
-        raise ValueError(f"Params.request_pod must be > 0, got {p.request_pod}")
+    if not math.isfinite(p.request_pod) or p.request_pod <= 0:
+        raise ValueError(f"Params.request_pod must be a finite number > 0, got {p.request_pod}")
     if len(pred) < 2 or not all(math.isfinite(v) for v in pred):
         return current_pods
     if len(obs.requests) == 0:
         return current_pods
+    if not all(math.isfinite(v) and v >= 0 for v in obs.requests):
+        return current_pods  # a bad sample would corrupt mean_t and std_t
     pred = [max(0.0, float(v)) for v in pred]   
 
     mean_t = float(np.mean(obs.requests))
@@ -85,6 +87,10 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
         state.flag = 0
 
     # Lines 31-43: possible oversupply. Only scale down on a clear, stable fall.
+    # The paper checks shortage and oversupply independently. Both can fire in one
+    # period, but while k_over < k_under they can't disagree: every shortage fix
+    # except FLAG == 2 needs mean_t > k_under*pred[0], which rules out oversupply,
+    # and with FLAG == 2 the oversupply branch can only pick the same mean+std.
     if obs.over > p.n_over:
         if mean_t < p.k_over * pred[0] and std_t > p.k_std:
             if trend_direction(obs.requests) == "down":

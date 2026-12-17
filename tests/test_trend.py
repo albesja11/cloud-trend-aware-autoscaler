@@ -1,5 +1,6 @@
 import math
 
+import numpy as np
 import pytest
 
 from autoscaler.trend import Observation, Params, State, detect_trend, trend_direction
@@ -90,7 +91,7 @@ def test_empty_requests_keeps_current_pods(recwarn):
     assert len(recwarn) == 0                                  # no numpy "mean of empty slice"
 
 
-@pytest.mark.parametrize("request_pod", [0, -20])
+@pytest.mark.parametrize("request_pod", [0, -20, math.nan, math.inf])
 def test_non_positive_request_pod_raises(request_pod):
     bad = Params(request_pod=request_pod)
     with pytest.raises(ValueError, match="request_pod"):
@@ -128,3 +129,30 @@ def test_rising_correction_does_not_reset_flag_or_cooldown():
     assert pods > 5                                           # peak-based correction ran
     assert state.flag == 1                                    # not reset to 0
     assert state.cdt == 0                                     # no cooldown started
+
+
+# --- Review fixes -------------------------------------------------------------
+
+def test_params_is_immutable():
+    with pytest.raises(Exception):
+        P.k_std = 99
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -5])
+def test_bad_observed_requests_keep_current_pods(bad):
+    obs = Observation(requests=[60] * 11 + [bad], under=8, over=0)
+    state = State(cdt=0, flag=1)
+    assert detect_trend([60, 100], obs, 3, state, P) == 3
+    assert state == State(cdt=0, flag=1)
+
+
+def test_shortage_and_oversupply_in_same_period_agree():
+    # FLAG reaches 2 (bumpy two periods) while the mean also looks like oversupply
+    # with a falling trend. Both sections fire and both choose mean + std.
+    falling = [120, 20, 110, 15, 100, 10, 90, 5]
+    obs = Observation(requests=falling, under=6, over=6)
+    state = State(flag=1)
+    pods = detect_trend([100, 100], obs, 5, state, P)
+    mean, std = np.mean(falling), np.std(falling)
+    assert pods == math.ceil((mean + std) / P.request_pod)
+    assert state.cdt == P.cooldown and state.flag == 0
