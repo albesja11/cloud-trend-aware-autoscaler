@@ -1,0 +1,15 @@
+.header { display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 32px; background: #0f2a3d; color: #fff; }
+.header h1 { font-size: 20px; margin: 0; }
+.header .tabs button { background: none; border: none; color: #c9d6df; padding: 8px 16px;
+  font-size: 15px; cursor: pointer; border-bottom: 2px solid transparent; }
+.header .tabs button.active { color: #fff; border-bottom-color: #f2a541; }
+.content { max-width: 1100px; margin: 0 auto; padding: 24px 32px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.card { background: #eef4f4; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; }
+.card .label { font-size: 13px; color: #7a8b99; }
+.card .value { font-size: 28px; font-weight: 700; color: #1b7f79; }
+.placeholder { margin: 24px 0; padding: 48px; border: 2px dashed #c9d6df;
+  border-radius: 8px; text-align: center; color: #7a8b99; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e8ec; }
