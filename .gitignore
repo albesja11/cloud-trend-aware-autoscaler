@@ -4,3 +4,6 @@ __pycache__/
 venv/
 .pytest_cache/
 *.csv
+# JMeter generated results
+experiments/jmeter/results/
+jmeter.log
