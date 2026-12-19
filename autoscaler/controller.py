@@ -43,13 +43,14 @@ def build_observation(received: dict[float, float], completed: dict[float, float
 
     A received sample with no completed sample at the same time counts as 0 completed,
     so a gap in the completed series shows up as a shortage instead of being dropped.
+    An empty received series gives an empty request list, meaning "no data".
     """
     times = sorted(received)
     rates = [received[t] for t in times]
     capacity = pods * p.request_pod
     under = sum(1 for t in times if completed.get(t, 0.0) < 0.8 * received[t])
     over = sum(1 for r in rates if r < 0.5 * capacity)
-    return Observation(requests=rates or [0.0], under=under, over=over)
+    return Observation(requests=rates, under=under, over=over)
 
 
 def main() -> None:
@@ -63,22 +64,25 @@ def main() -> None:
         try:
             pods = apps.read_namespaced_deployment_scale(DEPLOYMENT, NAMESPACE).spec.replicas
             obs = observe(pods, params)
-            rate = sum(obs.requests) / len(obs.requests)
-            if not history:
-                # No forecast yet: seed the history and leave the replicas alone this period.
+            if not obs.requests:
+                log.warning("no data from Prometheus, keeping %d pods", pods)
+            else:
+                rate = sum(obs.requests) / len(obs.requests)
+                if not history:
+                    # No forecast yet: seed the history and leave the replicas alone this period.
+                    history.append(rate)
+                    log.info("rate=%.1f pods=%d warming up, no prediction yet", rate, pods)
+                    time.sleep(PERIOD)
+                    continue
+                pred = predictor.predict(list(history))
                 history.append(rate)
-                log.info("rate=%.1f pods=%d warming up, no prediction yet", rate, pods)
-                time.sleep(PERIOD)
-                continue
-            pred = predictor.predict(list(history))
-            history.append(rate)
-            target = detect_trend(pred, obs, pods, state, params)
-            log.info("rate=%.1f pred=%s pods=%d -> %d cdt=%d flag=%d",
-                     history[-1], [round(x, 1) for x in pred], pods, target, state.cdt, state.flag)
-            if target != pods:
-                apps.patch_namespaced_deployment_scale(
-                    DEPLOYMENT, NAMESPACE, {"spec": {"replicas": target}})
-        except Exception: 
+                target = detect_trend(pred, obs, pods, state, params)
+                log.info("rate=%.1f pred=%s pods=%d -> %d cdt=%d flag=%d",
+                         history[-1], [round(x, 1) for x in pred], pods, target, state.cdt, state.flag)
+                if target != pods:
+                    apps.patch_namespaced_deployment_scale(
+                        DEPLOYMENT, NAMESPACE, {"spec": {"replicas": target}})
+        except Exception:
             log.exception("control loop error")
         time.sleep(PERIOD)
 
