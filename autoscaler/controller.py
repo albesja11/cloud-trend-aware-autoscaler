@@ -1,6 +1,7 @@
 import logging
 import os
 import time
+from collections import deque
 
 import requests
 from kubernetes import client, config
@@ -13,6 +14,8 @@ NAMESPACE = os.getenv("TARGET_NAMESPACE", "default")
 DEPLOYMENT = os.getenv("TARGET_DEPLOYMENT", "autoscaling-app")
 PERIOD = int(os.getenv("PERIOD_SECONDS", "60"))
 STEP = int(os.getenv("STEP_SECONDS", "5"))
+# Rate history kept for the predictor. Big enough for ARIMA/LSTM later, but bounded.
+HISTORY_SIZE = int(os.getenv("HISTORY_SIZE", "120"))
 
 RECEIVED = 'sum(rate(app_requests_total{endpoint="/work"}[1m]))'
 COMPLETED = 'sum(rate(app_requests_completed_total{endpoint="/work"}[1m]))'
@@ -20,22 +23,33 @@ COMPLETED = 'sum(rate(app_requests_completed_total{endpoint="/work"}[1m]))'
 log = logging.getLogger("autoscaler")
 
 
-def query_range(promql: str) -> list[float]:
-    end = time.time()
+def query_range(promql: str, end: float) -> dict[float, float]:
+    """Samples of one PromQL series over the last period, keyed by timestamp."""
     r = requests.get(f"{PROMETHEUS}/api/v1/query_range", timeout=10, params={
         "query": promql, "start": end - PERIOD, "end": end, "step": STEP})
     r.raise_for_status()
     result = r.json()["data"]["result"]
-    return [float(v) for _, v in result[0]["values"]] if result else []
+    return {float(t): float(v) for t, v in result[0]["values"]} if result else {}
 
 
 def observe(pods: int, p: Params) -> Observation:
-    received = query_range(RECEIVED)
-    completed = query_range(COMPLETED)
+    end = time.time()  # same window for both queries so the timestamps line up
+    return build_observation(query_range(RECEIVED, end), query_range(COMPLETED, end), pods, p)
+
+
+def build_observation(received: dict[float, float], completed: dict[float, float],
+                      pods: int, p: Params) -> Observation:
+    """Eq. 2 and 3: count shortage and oversupply points, pairing samples by timestamp.
+
+    A received sample with no completed sample at the same time counts as 0 completed,
+    so a gap in the completed series shows up as a shortage instead of being dropped.
+    """
+    times = sorted(received)
+    rates = [received[t] for t in times]
     capacity = pods * p.request_pod
-    under = sum(1 for r, c in zip(received, completed) if c < 0.8 * r)
-    over = sum(1 for r in received if r < 0.5 * capacity)
-    return Observation(requests=received or [0.0], under=under, over=over)
+    under = sum(1 for t in times if completed.get(t, 0.0) < 0.8 * received[t])
+    over = sum(1 for r in rates if r < 0.5 * capacity)
+    return Observation(requests=rates or [0.0], under=under, over=over)
 
 
 def main() -> None:
@@ -43,14 +57,21 @@ def main() -> None:
     config.load_incluster_config()
     apps = client.AppsV1Api()
     params, state, predictor = Params(), State(), MovingAverage()
-    history: list[float] = []
+    history: deque[float] = deque(maxlen=HISTORY_SIZE)
 
     while True:
         try:
             pods = apps.read_namespaced_deployment_scale(DEPLOYMENT, NAMESPACE).spec.replicas
             obs = observe(pods, params)
-            pred = predictor.predict(history)
-            history.append(sum(obs.requests) / len(obs.requests))
+            rate = sum(obs.requests) / len(obs.requests)
+            if not history:
+                # No forecast yet: seed the history and leave the replicas alone this period.
+                history.append(rate)
+                log.info("rate=%.1f pods=%d warming up, no prediction yet", rate, pods)
+                time.sleep(PERIOD)
+                continue
+            pred = predictor.predict(list(history))
+            history.append(rate)
             target = detect_trend(pred, obs, pods, state, params)
             log.info("rate=%.1f pred=%s pods=%d -> %d cdt=%d flag=%d",
                      history[-1], [round(x, 1) for x in pred], pods, target, state.cdt, state.flag)
