@@ -1,0 +1,42 @@
+# Our trend-detection autoscaler, with just enough permission to scale the app.
+# Apply it in the same namespace as the app (default); the Role is namespaced.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: trend-autoscaler, namespace: default}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: trend-autoscaler, namespace: default}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: trend-autoscaler, namespace: default}
+subjects: [{kind: ServiceAccount, name: trend-autoscaler, namespace: default}]
+roleRef: {kind: Role, name: trend-autoscaler, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: trend-autoscaler, namespace: default}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: trend-autoscaler}
+  template:
+    metadata:
+      labels: {app: trend-autoscaler}
+    spec:
+      serviceAccountName: trend-autoscaler
+      containers:
+        - name: autoscaler
+          image: autoscaler:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            # Everything here lives in "default", next to the app. The Role only grants
+            # access in its own namespace, so the target must be the same one.
+            - {name: TARGET_NAMESPACE, value: default}
+            - {name: TARGET_DEPLOYMENT, value: autoscaling-app}
+            - {name: PERIOD_SECONDS, value: "60"}
