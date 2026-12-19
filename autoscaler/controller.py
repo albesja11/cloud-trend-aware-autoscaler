@@ -49,7 +49,7 @@ def build_observation(received: dict[float, float], completed: dict[float, float
     capacity = pods * p.request_pod
     under = sum(1 for t in times if completed.get(t, 0.0) < 0.8 * received[t])
     over = sum(1 for r in rates if r < 0.5 * capacity)
-    return Observation(requests=rates or [0.0], under=under, over=over)
+    return Observation(requests=rates, under=under, over=over)
 
 
 def main() -> None:
