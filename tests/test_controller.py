@@ -20,4 +20,4 @@ def test_samples_are_paired_by_timestamp_not_position():
 
 def test_no_received_samples_gives_safe_observation():
     obs = build_observation({}, {}, pods=2, p=Params())
-    assert obs.requests == [0.0] and obs.under == 0
+    assert obs.requests == [] and obs.under == 0 and obs.over == 0
