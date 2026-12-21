@@ -32,8 +32,11 @@ spec:
       serviceAccountName: trend-autoscaler
       containers:
         - name: autoscaler
+          # Local-only image: scripts/deploy-local.sh builds it and loads it into the
+          # cluster. "Never" stops Kubernetes from looking for it on Docker Hub, so a
+          # missing image fails with a clear ErrImageNeverPull.
           image: autoscaler:dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           env:
             # Everything here lives in "default", next to the app. The Role only grants
             # access in its own namespace, so the target must be the same one.
