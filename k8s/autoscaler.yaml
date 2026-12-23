@@ -46,3 +46,8 @@ spec:
             - {name: STEP_SECONDS, value: "5"}
             - {name: HISTORY_SIZE, value: "120"}
             - {name: PROMETHEUS_URL, value: "http://monitoring-kube-prometheus-prometheus.monitoring:9090"}
+            # Algorithm thresholds (see autoscaler/trend.py Params)
+            - {name: REQUEST_POD, value: "2"}
+            - {name: COOLDOWN_PERIODS, value: "4"}
+            - {name: MIN_PODS, value: "1"}
+            - {name: MAX_PODS, value: "10"}
