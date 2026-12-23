@@ -2,7 +2,6 @@ from autoscaler.controller import build_observation
 from autoscaler.predictor import MovingAverage
 from autoscaler.trend import Observation, Params, State, detect_trend
 
-
 def test_empty_history_gives_no_forecast_and_keeps_pods():
     pred = MovingAverage().predict([])
     assert pred == []

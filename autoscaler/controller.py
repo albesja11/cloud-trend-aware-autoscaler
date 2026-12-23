@@ -33,7 +33,7 @@ def query_range(promql: str, end: float) -> dict[float, float]:
 
 
 def observe(pods: int, p: Params) -> Observation:
-    end = time.time()  # same window for both queries so the timestamps line up
+    end = time.time()  
     return build_observation(query_range(RECEIVED, end), query_range(COMPLETED, end), pods, p)
 
 
@@ -55,15 +55,20 @@ def build_observation(received: dict[float, float], completed: dict[float, float
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    config.load_incluster_config()
+    try:
+        config.load_incluster_config()  
+    except config.ConfigException:
+        config.load_kube_config()        
     apps = client.AppsV1Api()
     params, state, predictor = Params(), State(), MovingAverage()
     history: deque[float] = deque(maxlen=HISTORY_SIZE)
 
     while True:
         try:
-            pods = apps.read_namespaced_deployment_scale(DEPLOYMENT, NAMESPACE).spec.replicas
-            obs = observe(pods, params)
+            dep = apps.read_namespaced_deployment(DEPLOYMENT, NAMESPACE)
+            pods = dep.spec.replicas                     
+            ready_pods = dep.status.ready_replicas or 0  
+            obs = observe(ready_pods, params)
             if not obs.requests:
                 log.warning("no data from Prometheus, keeping %d pods", pods)
             else:
