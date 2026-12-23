@@ -94,15 +94,21 @@ def build_observation(received: dict[float, float], completed: dict[float, float
 
 def decision_line(obs: Observation, pred: list[float], pods: int, ready_pods: int,
                   target: int, state: State) -> str:
+    """One short log line per check: action, reason, then the raw numbers."""
+    if target > pods:
+        action, change = "SCALE UP", f"{pods} -> {target}"
+    elif target < pods:
+        action, change = "SCALE DOWN", f"{pods} -> {target}"
+    else:
+        action, change = "HOLD", f"{pods}"
     if obs.requests:
         mean = f"{statistics.fmean(obs.requests):.1f}"
-        std = f"{statistics.pstdev(obs.requests):.1f}"  # same as np.std in detect_trend
+        std = f"{statistics.pstdev(obs.requests):.1f}"  # pstdev == np.std in detect_trend
     else:
         mean = std = "n/a"
-    return (f"decision pods={pods} -> {target} reason=\"{state.reason}\" "
-            f"ready={ready_pods} mean={mean} std={std} "
-            f"under={obs.under} over={obs.over} pred={[round(x, 1) for x in pred]} "
-            f"cdt={state.cdt} flag={state.flag}")
+    return (f"{action:<10} pods {change:<8} | why: {state.reason} | "
+            f"ready={ready_pods} mean={mean} std={std} under={obs.under} over={obs.over} "
+            f"pred={[round(x, 1) for x in pred]} cdt={state.cdt} flag={state.flag}")
 
 
 def main() -> None:
@@ -113,7 +119,9 @@ def main() -> None:
         config.load_kube_config()        
     apps = client.AppsV1Api()
     params = params_from_env()
-    log.info("starting with %s", params)
+    log.info("START      1 pod = %.1f/s | pods %d-%d | cooldown %d checks | check every %ds",
+             params.request_pod, params.min_pods, params.max_pods, params.cooldown, PERIOD)
+    log.info("SETTINGS   %s", params)
     state, predictor = State(), MovingAverage()
     history: deque[float] = deque(maxlen=HISTORY_SIZE)
 
@@ -130,7 +138,8 @@ def main() -> None:
                 if not history:
                     # No forecast yet: seed the history and leave the replicas alone this period.
                     history.append(rate)
-                    log.info("rate=%.1f pods=%d warming up, no prediction yet", rate, pods)
+                    log.info("WARM UP    pods %-8s | traffic %.1f/s | why: first reading, no forecast yet",
+                             pods, rate)
                     time.sleep(PERIOD)
                     continue
                 pred = predictor.predict(list(history))
@@ -140,9 +149,9 @@ def main() -> None:
                 if target != pods:
                     apps.patch_namespaced_deployment_scale(
                         DEPLOYMENT, NAMESPACE, {"spec": {"replicas": target}})
-                    log.info("scaled %s from %d to %d pods", DEPLOYMENT, pods, target)
+                    log.info("SCALED     pods %d -> %d | %s updated", pods, target, DEPLOYMENT)
         except Exception:
-            log.exception("control loop error")
+            log.exception("ERROR      check failed, retrying next check")
         time.sleep(PERIOD)
 
 

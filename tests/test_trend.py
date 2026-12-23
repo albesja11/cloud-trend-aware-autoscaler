@@ -148,7 +148,7 @@ def test_cooldown_full_cycle_holds_then_releases():
         heavy = Observation(requests=[400] * 12, under=12, over=0)
         assert detect_trend([40, 40], heavy, 5, state, P) == 5
         assert state.cdt == left
-        assert state.reason.startswith("cooling down")
+        assert state.reason.startswith("cooldown")
     # Cooldown over: the next shortage is acted on again.
     assert detect_trend([40, 40], Observation(requests=[400] * 12, under=12, over=0),
                         5, state, P) == 20                 
@@ -167,13 +167,13 @@ def test_pods_clamped_to_min():
     state = State()
     p = Params(request_pod=20, min_pods=2, max_pods=20)
     assert detect_trend([100, 100], obs, 5, state, p) == 2    
-    assert "limited to 2" in state.reason
+    assert "(wanted 1, limited to 2)" in state.reason
 
 def test_pods_clamped_to_max_says_so():
     state = State()
     obs = Observation(requests=[10_000] * 12, under=12, over=0)
     assert detect_trend([10, 10], obs, 2, state, P) == P.max_pods
-    assert f"limited to {P.max_pods}" in state.reason
+    assert f"limited to {P.max_pods})" in state.reason
 
 def test_current_pods_outside_limits_are_pulled_back_during_cooldown():
     p = Params(request_pod=20, min_pods=2, max_pods=4)
@@ -183,7 +183,7 @@ def test_current_pods_outside_limits_are_pulled_back_during_cooldown():
 def test_quiet_period_reason_is_follow_prediction():
     state = State()
     detect_trend([60, 100], NORMAL, 3, state, P)
-    assert state.reason == "no problem: follow prediction"
+    assert state.reason == "following forecast"
 
 def test_reason_is_ignored_when_comparing_states():
     assert State(cdt=1, flag=0, reason="a") == State(cdt=1, flag=0, reason="b")

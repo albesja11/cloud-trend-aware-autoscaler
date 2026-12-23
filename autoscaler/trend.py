@@ -52,51 +52,51 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
     if not math.isfinite(p.request_pod) or p.request_pod <= 0:
         raise ValueError(f"Params.request_pod must be a finite number > 0, got {p.request_pod}")
     if len(pred) < 2 or not all(math.isfinite(v) for v in pred):
-        state.reason = "bad prediction: keep pods"
+        state.reason = "bad forecast, holding"
         return current_pods
     if len(obs.requests) == 0:
-        state.reason = "no request samples: keep pods"
+        state.reason = "no samples, holding"
         return current_pods
     if not all(math.isfinite(v) and v >= 0 for v in obs.requests):
-        state.reason = "bad request sample: keep pods"
+        state.reason = "bad sample, holding"
         return current_pods  # a bad sample would corrupt mean_t and std_t
     pred = [max(0.0, float(v)) for v in pred]   
 
     mean_t = float(np.mean(obs.requests))
     std_t = float(np.std(obs.requests))
     pods = pods_for(pred[1], p)
-    state.reason = "no problem: follow prediction"
+    state.reason = "following forecast"
 
     # Lines 1-3: cooling down, keep the current pod count.
     if state.cdt > 0:
         state.cdt -= 1
-        state.reason = f"cooling down ({state.cdt} periods left): keep pods"
+        state.reason = f"cooldown, {state.cdt} checks left" if state.cdt else "cooldown ending"
         return _clamp(current_pods, p, state)
 
     # Lines 5-30: possible resource shortage.
     if obs.under > p.n_under:
         if mean_t <= p.k_under * pred[0] and std_t > p.k_std:
             state.flag += 1                                      # prediction OK, but bumpy
-            state.reason = f"shortage, prediction OK but bumpy: watch (flag={state.flag})"
+            state.reason = f"pods behind, jumpy traffic, watching ({state.flag}/2)"
         elif mean_t <= p.k_under * pred[0]:
             state.flag = 0                                       # stable/within tolerance
-            state.reason = "shortage within tolerance: follow prediction"
+            state.reason = "pods behind briefly, following forecast"
         elif mean_t > p.k_under * pred[0] and std_t > p.k_std:
             if trend_direction(obs.requests) == "up":
                 pods = pods_for(mean_t + std_t, p)               # rising: plan for the peak
-                state.reason = "shortage, rising: scale for peak (mean+std)"
+                state.reason = "pods behind, traffic rising: sized for peak"
             else:
                 state.flag += 1                                  # chaotic: watch another period
-                state.reason = f"shortage, chaotic: watch (flag={state.flag})"
+                state.reason = f"pods behind, traffic erratic, watching ({state.flag}/2)"
         elif mean_t > p.k_under * pred[0] and std_t <= p.k_std:
             state.cdt, state.flag = p.cooldown, 0
             pods = pods_for(mean_t, p)                           # stable but under-predicted
-            state.reason = "shortage, stable, under-predicted: scale to live mean"
+            state.reason = "pods behind, traffic above forecast"
 
         if state.flag == 2:                                      # bumpy two periods running
             pods = pods_for(mean_t + std_t, p)
             state.cdt, state.flag = p.cooldown, 0
-            state.reason = "shortage, bumpy two periods running: scale to mean+std"
+            state.reason = "pods behind 2 checks running: sized for peak"
     else:
         state.flag = 0
 
@@ -110,11 +110,11 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
             if trend_direction(obs.requests) == "down":
                 state.cdt = p.cooldown
                 pods = pods_for(mean_t + std_t, p)
-                state.reason = "oversupply, falling: scale to mean+std"
+                state.reason = "pods idle, traffic falling"
         elif mean_t < p.k_over * pred[0] and std_t <= p.k_std:
             state.cdt = p.cooldown
             pods = pods_for(mean_t, p)
-            state.reason = "oversupply, stable: scale to live mean"
+            state.reason = "pods idle, traffic below forecast"
 
     return _clamp(pods, p, state)
 

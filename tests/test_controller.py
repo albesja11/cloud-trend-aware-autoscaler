@@ -87,7 +87,7 @@ def test_empty_prometheus_gives_empty_observation_and_pods_are_kept(monkeypatch)
     assert obs.requests == [] and obs.under == 0 and obs.over == 0
     state = State()
     assert detect_trend([60, 100], obs, current_pods=3, state=state, p=Params()) == 3
-    assert "keep pods" in state.reason
+    assert state.reason == "no samples, holding"
 
 def test_prometheus_values_are_parsed_by_timestamp(monkeypatch):
     series = [{"metric": {}, "values": [[1000, "40"], [1005, "42.5"]]}]
@@ -100,13 +100,12 @@ def test_decision_line_says_what_and_why():
     p = Params(request_pod=20, max_pods=20)
     target = detect_trend([40, 40], obs, 2, state, p)
     line = decision_line(obs, [40, 40], pods=2, ready_pods=2, target=target, state=state)
-    assert "pods=2 -> 5" in line
-    assert 'reason="shortage, stable, under-predicted: scale to live mean"' in line
-    assert "under=8 over=0" in line and "mean=100.0" in line
+    assert line.startswith("SCALE UP   pods 2 -> 5   | why: pods behind, traffic above forecast |")
+    assert "ready=2 mean=100.0 std=0.0 under=8 over=0 pred=[40, 40] cdt=4 flag=0" in line
 
 def test_decision_line_handles_no_samples():
     obs = Observation(requests=[], under=0, over=0)
     state = State()
     target = detect_trend([60, 100], obs, 3, state, Params())
     line = decision_line(obs, [60, 100], pods=3, ready_pods=3, target=target, state=state)
-    assert "pods=3 -> 3" in line and "mean=n/a std=n/a" in line
+    assert line.startswith("HOLD       pods 3 ") and "mean=n/a std=n/a" in line
