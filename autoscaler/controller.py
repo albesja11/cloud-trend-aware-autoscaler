@@ -4,10 +4,12 @@ import os
 import statistics
 import time
 from collections import deque
+from datetime import datetime, timezone
 
 import requests
 from kubernetes import client, config
 
+from autoscaler.metrics import StatusStore, start_server
 from autoscaler.predictor import MovingAverage
 from autoscaler.trend import Observation, Params, State, detect_trend
 
@@ -18,6 +20,9 @@ PERIOD = int(os.getenv("PERIOD_SECONDS", "60"))
 STEP = int(os.getenv("STEP_SECONDS", "5"))
 # Rate history kept for the predictor. Big enough for ARIMA/LSTM later, but bounded.
 HISTORY_SIZE = int(os.getenv("HISTORY_SIZE", "120"))
+# Status API for the dashboard (DASH-2): GET /status on this port.
+STATUS_PORT = int(os.getenv("STATUS_PORT", "8080"))
+STATUS_CORS_ORIGIN = os.getenv("STATUS_CORS_ORIGIN", "*")
 
 RECEIVED = 'sum(rate(app_requests_total{endpoint="/work"}[1m]))'
 COMPLETED = 'sum(rate(app_requests_completed_total{endpoint="/work"}[1m]))'
@@ -111,6 +116,24 @@ def decision_line(obs: Observation, pred: list[float], pods: int, ready_pods: in
             f"pred={[round(x, 1) for x in pred]} cdt={state.cdt} flag={state.flag}")
 
 
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def record_decision(store: StatusStore, obs: Observation, pred: list[float], pods: int,
+                    ready_pods: int, target: int, state: State) -> None:
+    """Put one check's numbers and its decision into the status store."""
+    rate = statistics.fmean(obs.requests) if obs.requests else None
+    action = "scale_up" if target > pods else "scale_down" if target < pods else "hold"
+    at = now_iso()
+    store.update(phase="running", requestRate=rate, predicted=list(pred[:2]),
+                 currentReplicas=pods, targetReplicas=target, readyReplicas=ready_pods,
+                 cooldown=state.cdt, flag=state.flag, reason=state.reason, updatedAt=at)
+    store.add_decision({"time": at, "from": pods, "to": target, "action": action,
+                        "reason": state.reason, "requestRate": rate,
+                        "predicted": list(pred[:2])})
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     try:
@@ -123,6 +146,9 @@ def main() -> None:
              params.request_pod, params.min_pods, params.max_pods, params.cooldown, PERIOD)
     log.info("SETTINGS   %s", params)
     state, predictor = State(), MovingAverage()
+    store = StatusStore()
+    start_server(store, STATUS_PORT, STATUS_CORS_ORIGIN)
+    log.info("STATUS     GET /status on port %d", STATUS_PORT)
     history: deque[float] = deque(maxlen=HISTORY_SIZE)
 
     while True:
@@ -133,6 +159,8 @@ def main() -> None:
             obs = observe(ready_pods, params)
             if not obs.requests:
                 log.warning("no data from Prometheus, keeping %d pods", pods)
+                store.update(phase="no_data", currentReplicas=pods, readyReplicas=ready_pods,
+                             reason="no data from Prometheus", updatedAt=now_iso())
             else:
                 rate = sum(obs.requests) / len(obs.requests)
                 if not history:
@@ -140,18 +168,24 @@ def main() -> None:
                     history.append(rate)
                     log.info("WARM UP    pods %-8s | traffic %.1f/s | why: first reading, no forecast yet",
                              pods, rate)
+                    store.update(phase="warming_up", requestRate=rate, currentReplicas=pods,
+                                 readyReplicas=ready_pods, reason="first reading, no forecast yet",
+                                 updatedAt=now_iso())
                     time.sleep(PERIOD)
                     continue
                 pred = predictor.predict(list(history))
                 history.append(rate)
                 target = detect_trend(pred, obs, pods, state, params)
                 log.info(decision_line(obs, pred, pods, ready_pods, target, state))
+                record_decision(store, obs, pred, pods, ready_pods, target, state)
                 if target != pods:
                     apps.patch_namespaced_deployment_scale(
                         DEPLOYMENT, NAMESPACE, {"spec": {"replicas": target}})
                     log.info("SCALED     pods %d -> %d | %s updated", pods, target, DEPLOYMENT)
         except Exception:
             log.exception("ERROR      check failed, retrying next check")
+            store.update(phase="error", reason="check failed, retrying next check",
+                         updatedAt=now_iso())
         time.sleep(PERIOD)
 
 
