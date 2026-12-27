@@ -54,7 +54,7 @@ spec:
             # Algorithm thresholds (see autoscaler/trend.py Params)
             - {name: REQUEST_POD, value: "2"}
             - {name: COOLDOWN_PERIODS, value: "4"}
-            - {name: MIN_PODS, value: "1"}
+            - {name: MIN_PODS, value: "2"}
             - {name: MAX_PODS, value: "10"}
 ---
 # Lets the dashboard reach GET /status. From your machine:
