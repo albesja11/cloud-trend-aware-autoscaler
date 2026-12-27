@@ -19,8 +19,8 @@ STEP = int(os.getenv("STEP_SECONDS", "5"))
 # Rate history kept for the predictor. Big enough for ARIMA/LSTM later, but bounded.
 HISTORY_SIZE = int(os.getenv("HISTORY_SIZE", "120"))
 
-RECEIVED = 'sum(rate(app_requests_total{endpoint="/work"}[1m]))'
-COMPLETED = 'sum(rate(app_requests_completed_total{endpoint="/work"}[1m]))'
+RECEIVED = 'sum(rate(app_requests_total{exported_endpoint="/work"}[1m]))'
+COMPLETED = 'sum(rate(app_requests_completed_total{exported_endpoint="/work"}[1m]))'
 
 log = logging.getLogger("autoscaler")
 
