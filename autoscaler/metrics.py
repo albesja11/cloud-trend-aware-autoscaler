@@ -1,6 +1,7 @@
 """Live numbers from the control loop, served as JSON for the dashboard."""
 
 import json
+import math
 import threading
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,6 +44,17 @@ class StatusStore:
             return {**self.latest, "decisions": list(self.decisions)}
 
 
+def json_safe(value):
+    """Swap NaN and infinity for None. Prometheus can return "NaN", and browsers can't parse it."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    return value
+
+
 def make_server(store: StatusStore, port: int, cors_origin: str = "*") -> ThreadingHTTPServer:
     """An HTTP server with one route, GET /status. Port 0 picks a free port (for tests)."""
 
@@ -54,7 +66,7 @@ def make_server(store: StatusStore, port: int, cors_origin: str = "*") -> Thread
             self._send(200, store.snapshot())
 
         def _send(self, code: int, body: dict) -> None:
-            data = json.dumps(body).encode()
+            data = json.dumps(json_safe(body), allow_nan=False).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(data)))

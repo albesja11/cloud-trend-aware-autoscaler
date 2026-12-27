@@ -85,3 +85,14 @@ def test_other_routes_are_404(server):
     with pytest.raises(urllib.error.HTTPError) as e:
         urllib.request.urlopen(f"{url}/nope")
     assert e.value.code == 404
+
+
+def test_nan_and_infinity_become_null(server):
+    store, url = server
+    store.update(requestRate=float("nan"), predicted=[float("inf"), 3.0])
+    store.add_decision({"requestRate": float("nan")})
+    with urllib.request.urlopen(f"{url}/status") as r:
+        body = json.load(r)
+    assert body["requestRate"] is None
+    assert body["predicted"] == [None, 3.0]
+    assert body["decisions"][0]["requestRate"] is None

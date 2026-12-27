@@ -58,6 +58,8 @@ spec:
             - {name: MAX_PODS, value: "10"}
 ---
 # Lets the dashboard reach GET /status. From your machine:
+#   kubectl port-forward svc/trend-autoscaler 8080:8080
+#   curl localhost:8080/status
 apiVersion: v1
 kind: Service
 metadata: {name: trend-autoscaler, namespace: default}
