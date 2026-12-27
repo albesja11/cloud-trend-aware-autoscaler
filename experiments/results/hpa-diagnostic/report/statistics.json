@@ -1,0 +1,34 @@
+{
+  "Send Request to Flask App" : {
+    "transaction" : "Send Request to Flask App",
+    "sampleCount" : 1502,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 3973.1198402130453,
+    "medianResTime" : 3816.0,
+    "minResTime" : 73.0,
+    "maxResTime" : 10006.0,
+    "pct1ResTime" : 5954.4000000000015,
+    "pct2ResTime" : 6697.85,
+    "pct3ResTime" : 8422.82,
+    "throughput" : 4.939798264164099,
+    "receivedKBytesPerSec" : 1.0661088050588534,
+    "sentKBytesPerSec" : 0.5885306525664259
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 1502,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 3973.1198402130453,
+    "medianResTime" : 3816.0,
+    "minResTime" : 73.0,
+    "maxResTime" : 10006.0,
+    "pct1ResTime" : 5954.4000000000015,
+    "pct2ResTime" : 6697.85,
+    "pct3ResTime" : 8422.82,
+    "throughput" : 4.939798264164099,
+    "receivedKBytesPerSec" : 1.0661088050588534,
+    "sentKBytesPerSec" : 0.5885306525664259
+  }
+}
