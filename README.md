@@ -36,3 +36,21 @@ kubectl apply -f k8s/servicemonitor.yaml
 
 Run the script again after code changes: it rebuilds the images and restarts the pods.
 CI builds the images only to check that they build; it does not publish them.
+
+## Experiment modes
+
+Only run one autoscaler at a time, since both change the replicas of `autoscaling-app`.
+
+**Custom autoscaler** (HPA off)
+```bash
+kubectl delete hpa --all
+kubectl scale deploy/autoscaling-app --replicas=1
+kubectl scale deploy/trend-autoscaler --replicas=1
+```
+
+**HPA comparison** (custom autoscaler off)
+```bash
+kubectl scale deploy/trend-autoscaler --replicas=0
+kubectl scale deploy/autoscaling-app --replicas=1
+kubectl apply -f k8s/hpa.yaml   # added with the HPA baseline task
+```
