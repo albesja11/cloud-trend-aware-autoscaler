@@ -7,3 +7,4 @@ venv/
 # JMeter generated results
 experiments/jmeter/results/
 jmeter.log
+kind-run*.log
