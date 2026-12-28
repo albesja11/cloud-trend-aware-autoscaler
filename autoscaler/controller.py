@@ -133,6 +133,21 @@ def record_decision(store: StatusStore, obs: Observation, pred: list[float], pod
                         "reason": state.reason, "requestRate": rate,
                         "predicted": list(pred[:2])})
 
+def record_no_data(store: StatusStore, pods: int, ready_pods: int,
+                   state: State) -> None:
+    """Publish unavailable metrics without leaving stale traffic values in the API."""
+    store.update(
+        phase="no_data",
+        requestRate=None,
+        predicted=None,
+        currentReplicas=pods,
+        targetReplicas=pods,
+        readyReplicas=ready_pods,
+        cooldown=state.cdt,
+        flag=state.flag,
+        reason="no data from Prometheus",
+        updatedAt=now_iso(),
+    )
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
@@ -159,8 +174,7 @@ def main() -> None:
             obs = observe(ready_pods, params)
             if not obs.requests:
                 log.warning("no data from Prometheus, keeping %d pods", pods)
-                store.update(phase="no_data", currentReplicas=pods, readyReplicas=ready_pods,
-                             reason="no data from Prometheus", updatedAt=now_iso())
+                record_no_data(store, pods, ready_pods, state)
             else:
                 rate = sum(obs.requests) / len(obs.requests)
                 if not history:

@@ -5,7 +5,7 @@ import urllib.request
 
 import pytest
 
-from autoscaler.controller import record_decision
+from autoscaler.controller import record_decision, record_no_data
 from autoscaler.metrics import MAX_DECISIONS, StatusStore, make_server
 from autoscaler.trend import Observation, State
 
@@ -57,6 +57,36 @@ def test_record_decision_fills_in_the_status():
     d = snap["decisions"][0]
     assert (d["from"], d["to"], d["action"]) == (3, 6, "scale_up")
     assert d["reason"] == "pods behind, traffic above forecast"
+
+
+def test_no_data_clears_stale_metrics_and_reports_hold():
+    store = StatusStore()
+
+    # Simulate values from the previous successful autoscaler check.
+    store.update(
+        phase="running",
+        requestRate=120.0,
+        predicted=[110.0, 115.0],
+        currentReplicas=3,
+        targetReplicas=5,
+        readyReplicas=3,
+    )
+
+    state = State(cdt=2, flag=0, reason="previous decision")
+    record_no_data(store, pods=3, ready_pods=2, state=state)
+
+    snap = store.snapshot()
+
+    assert snap["phase"] == "no_data"
+    assert snap["requestRate"] is None
+    assert snap["predicted"] is None
+
+    assert snap["currentReplicas"] == 3
+    assert snap["targetReplicas"] == 3
+    assert snap["readyReplicas"] == 2
+
+    assert snap["reason"] == "no data from Prometheus"
+    assert snap["cooldown"] == 2
 
 
 @pytest.fixture
