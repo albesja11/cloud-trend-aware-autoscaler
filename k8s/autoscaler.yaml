@@ -44,7 +44,7 @@ spec:
             # access in its own namespace, so the target must be the same one.
             - {name: TARGET_NAMESPACE, value: default}
             - {name: TARGET_DEPLOYMENT, value: autoscaling-app}
-            - {name: PERIOD_SECONDS, value: "60"}
+            - {name: PERIOD_SECONDS, value: "30"}
             - {name: STEP_SECONDS, value: "5"}
             - {name: HISTORY_SIZE, value: "120"}
             - {name: PROMETHEUS_URL, value: "http://monitoring-kube-prometheus-prometheus.monitoring:9090"}
@@ -53,7 +53,7 @@ spec:
             - {name: STATUS_CORS_ORIGIN, value: "*"}
             # Algorithm thresholds (see autoscaler/trend.py Params)
             - {name: REQUEST_POD, value: "2"}
-            - {name: COOLDOWN_PERIODS, value: "4"}
+            - {name: COOLDOWN_PERIODS, value: "2"}
             - {name: MIN_PODS, value: "2"}
             - {name: MAX_PODS, value: "10"}
 ---

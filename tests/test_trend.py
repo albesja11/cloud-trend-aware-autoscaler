@@ -70,7 +70,7 @@ def test_negative_prediction_treated_as_zero():
     obs = Observation(requests=[60] * 12, under=8, over=0)
     state = State()
     assert detect_trend([-50, 60], obs, 3, state, P) == 3    # ceil(60/20)
-    assert state.cdt == P.cooldown
+    assert state.cdt == 0
 
 def test_empty_requests_keeps_current_pods(recwarn):
     obs = Observation(requests=[], under=5, over=5)
@@ -187,3 +187,24 @@ def test_quiet_period_reason_is_follow_prediction():
 
 def test_reason_is_ignored_when_comparing_states():
     assert State(cdt=1, flag=0, reason="a") == State(cdt=1, flag=0, reason="b")
+
+def test_minimum_clamp_noop_does_not_start_cooldown():
+    obs = Observation(requests=[1] * 12, under=0, over=12)
+    state = State()
+    p = Params(request_pod=20, min_pods=2, max_pods=10)
+
+    # Wanted 1 replica, but minimum is already satisfied at 2.
+    assert detect_trend([100, 100], obs, 2, state, p) == 2
+    assert state.cdt == 0
+    assert "(wanted 1, limited to 2)" in state.reason
+
+
+def test_maximum_clamp_noop_does_not_start_cooldown():
+    obs = Observation(requests=[300] * 12, under=8, over=0)
+    state = State()
+    p = Params(request_pod=20, min_pods=2, max_pods=10)
+
+    # Wanted 15 replicas, but maximum is already reached at 10.
+    assert detect_trend([100, 100], obs, 10, state, p) == 10
+    assert state.cdt == 0
+    assert "(wanted 15, limited to 10)" in state.reason
