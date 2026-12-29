@@ -24,8 +24,8 @@ HISTORY_SIZE = int(os.getenv("HISTORY_SIZE", "120"))
 STATUS_PORT = int(os.getenv("STATUS_PORT", "8080"))
 STATUS_CORS_ORIGIN = os.getenv("STATUS_CORS_ORIGIN", "*")
 
-RECEIVED = 'sum(rate(app_requests_total{exported_endpoint="/work"}[1m]))'
-COMPLETED = 'sum(rate(app_requests_completed_total{exported_endpoint="/work"}[1m]))'
+RECEIVED = 'sum(rate(app_requests_total{endpoint="/work"}[1m]))'
+COMPLETED = 'sum(rate(app_requests_completed_total{endpoint="/work"}[1m]))'
 
 log = logging.getLogger("autoscaler")
 
