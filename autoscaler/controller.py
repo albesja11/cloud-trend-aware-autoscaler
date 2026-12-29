@@ -16,7 +16,7 @@ from autoscaler.trend import Observation, Params, State, detect_trend
 PROMETHEUS = os.getenv("PROMETHEUS_URL", "http://monitoring-kube-prometheus-prometheus.monitoring:9090")
 NAMESPACE = os.getenv("TARGET_NAMESPACE", "default")
 DEPLOYMENT = os.getenv("TARGET_DEPLOYMENT", "autoscaling-app")
-PERIOD = int(os.getenv("PERIOD_SECONDS", "30"))
+PERIOD = int(os.getenv("PERIOD_SECONDS", "60"))
 STEP = int(os.getenv("STEP_SECONDS", "5"))
 # Rate history kept for the predictor. Big enough for ARIMA/LSTM later, but bounded.
 HISTORY_SIZE = int(os.getenv("HISTORY_SIZE", "120"))

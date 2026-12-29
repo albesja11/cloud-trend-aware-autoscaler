@@ -13,7 +13,7 @@ class Params:
     k_std: float = 3.0         # tolerable fluctuation within a period (kstd)
     n_under: int = 2           # acceptable number of shortage points (nunder)
     n_over: int = 2            # acceptable number of oversupply points (nover)
-    cooldown: int = 2          # periods to wait after a correction (CDT reset value)
+    cooldown: int = 4          # periods to wait after a correction (CDT reset value)
     min_pods: int = 1
     max_pods: int = 10
 

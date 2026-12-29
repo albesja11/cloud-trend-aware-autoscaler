@@ -101,7 +101,7 @@ def test_decision_line_says_what_and_why():
     target = detect_trend([40, 40], obs, 2, state, p)
     line = decision_line(obs, [40, 40], pods=2, ready_pods=2, target=target, state=state)
     assert line.startswith("SCALE UP   pods 2 -> 5   | why: pods behind, traffic above forecast |")
-    assert "ready=2 mean=100.0 std=0.0 under=8 over=0 pred=[40, 40] cdt=2 flag=0" in line
+    assert "ready=2 mean=100.0 std=0.0 under=8 over=0 pred=[40, 40] cdt=4 flag=0" in line
 
 def test_decision_line_handles_no_samples():
     obs = Observation(requests=[], under=0, over=0)
