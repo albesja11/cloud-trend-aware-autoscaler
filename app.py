@@ -1,6 +1,5 @@
 from flask import Flask, Response
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
-import time
 
 app = Flask(__name__)
 
@@ -43,13 +42,11 @@ def health():
 def work():
     REQUEST_COUNT.labels(endpoint="/work").inc()
 
-    # Simulate CPU-intensive work for approximately 0.5 seconds
-    end_time = time.perf_counter() + 0.5
+    # Perform a fixed amount of CPU-intensive work
     result = 0
 
-    while time.perf_counter() < end_time:
-        for i in range(1000):
-            result += i * i
+    for i in range(500_000):
+       result += i * i
 
     response = {"status": "work completed", "result": result}
 

@@ -1,0 +1,396 @@
+2026-12-27T23:37:20Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     2m53s
+2026-12-27T23:37:25Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     2m58s
+2026-12-27T23:37:30Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     3m5s
+2026-12-27T23:37:37Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     3m10s
+2026-12-27T23:37:43Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     3m16s
+2026-12-27T23:37:48Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     3m21s
+2026-12-27T23:37:53Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     3m27s
+2026-12-27T23:37:59Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 250%/50%   2     10    2     3m32s
+2026-12-27T23:38:04Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 250%/50%   2     10    2     3m37s
+2026-12-27T23:38:09Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 250%/50%   2     10    2     3m42s
+2026-12-27T23:38:14Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 501%/50%   2     10    4     3m48s
+2026-12-27T23:38:20Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 501%/50%   2     10    4     3m53s
+2026-12-27T23:38:25Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 501%/50%   2     10    4     3m59s
+2026-12-27T23:38:31Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 437%/50%   2     10    8     4m4s
+2026-12-27T23:38:36Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 437%/50%   2     10    8     4m9s
+2026-12-27T23:38:41Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 437%/50%   2     10    8     4m15s
+2026-12-27T23:38:47Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 463%/50%   2     10    10    4m20s
+2026-12-27T23:38:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 463%/50%   2     10    10    4m26s
+2026-12-27T23:38:58Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 186%/50%   2     10    10    4m32s
+2026-12-27T23:39:04Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 186%/50%   2     10    10    4m37s
+2026-12-27T23:39:09Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 186%/50%   2     10    10    4m43s
+2026-12-27T23:39:15Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 429%/50%   2     10    10    4m48s
+2026-12-27T23:39:20Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 429%/50%   2     10    10    4m54s
+2026-12-27T23:39:26Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 429%/50%   2     10    10    4m59s
+2026-12-27T23:39:31Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 409%/50%   2     10    10    5m5s
+2026-12-27T23:39:37Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 409%/50%   2     10    10    5m11s
+2026-12-27T23:39:43Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 409%/50%   2     10    10    5m17s
+2026-12-27T23:39:49Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 472%/50%   2     10    10    5m22s
+2026-12-27T23:39:54Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 472%/50%   2     10    10    5m29s
+2026-12-27T23:40:01Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 460%/50%   2     10    10    5m35s
+2026-12-27T23:40:07Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 460%/50%   2     10    10    5m40s
+2026-12-27T23:40:12Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 460%/50%   2     10    10    5m46s
+2026-12-27T23:40:18Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 439%/50%   2     10    10    5m51s
+2026-12-27T23:40:23Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 439%/50%   2     10    10    5m57s
+2026-12-27T23:40:29Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 439%/50%   2     10    10    6m2s
+2026-12-27T23:40:34Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 455%/50%   2     10    10    6m7s
+2026-12-27T23:40:39Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 455%/50%   2     10    10    6m13s
+2026-12-27T23:40:45Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 480%/50%   2     10    10    6m18s
+2026-12-27T23:40:50Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 480%/50%   2     10    10    6m24s
+2026-12-27T23:40:56Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 480%/50%   2     10    10    6m29s
+2026-12-27T23:41:01Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 457%/50%   2     10    10    6m35s
+2026-12-27T23:41:07Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 457%/50%   2     10    10    6m41s
+2026-12-27T23:41:13Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 457%/50%   2     10    10    6m46s
+2026-12-27T23:41:18Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 421%/50%   2     10    10    6m52s
+2026-12-27T23:41:24Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 421%/50%   2     10    10    6m57s
+2026-12-27T23:41:29Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 478%/50%   2     10    10    7m3s
+2026-12-27T23:41:35Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 478%/50%   2     10    10    7m9s
+2026-12-27T23:41:41Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 478%/50%   2     10    10    7m14s
+2026-12-27T23:41:46Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 455%/50%   2     10    10    7m20s
+2026-12-27T23:41:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 455%/50%   2     10    10    7m25s
+2026-12-27T23:41:57Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 455%/50%   2     10    10    7m31s
+2026-12-27T23:42:03Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 448%/50%   2     10    10    7m36s
+2026-12-27T23:42:08Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 448%/50%   2     10    10    7m42s
+2026-12-27T23:42:14Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 448%/50%   2     10    10    7m47s
+2026-12-27T23:42:20Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 272%/50%   2     10    10    7m53s
+2026-12-27T23:42:25Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 272%/50%   2     10    10    7m58s
+2026-12-27T23:42:30Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 458%/50%   2     10    10    8m4s
+2026-12-27T23:42:36Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 458%/50%   2     10    10    8m9s
+2026-12-27T23:42:41Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 458%/50%   2     10    10    8m15s
+2026-12-27T23:42:47Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 418%/50%   2     10    10    8m21s
+2026-12-27T23:42:53Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 418%/50%   2     10    10    8m26s
+2026-12-27T23:42:58Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 418%/50%   2     10    10    8m31s
+2026-12-27T23:43:03Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 391%/50%   2     10    10    8m36s
+2026-12-27T23:43:08Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 391%/50%   2     10    10    8m42s
+2026-12-27T23:43:14Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 391%/50%   2     10    10    8m47s
+2026-12-27T23:43:19Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 232%/50%   2     10    10    8m52s
+2026-12-27T23:43:24Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 232%/50%   2     10    10    8m57s
+2026-12-27T23:43:29Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 232%/50%   2     10    10    9m2s
+2026-12-27T23:43:34Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 23%/50%   2     10    10    9m8s
+2026-12-27T23:43:40Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 23%/50%   2     10    10    9m13s
+2026-12-27T23:43:45Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    9m19s
+2026-12-27T23:43:51Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    9m24s
+2026-12-27T23:43:56Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    9m29s
+2026-12-27T23:44:01Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    10    9m34s
+2026-12-27T23:44:06Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    10    9m40s
+2026-12-27T23:44:12Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    10    9m45s
+2026-12-27T23:44:17Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    10    9m50s
+2026-12-27T23:44:22Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    10    9m55s
+2026-12-27T23:44:28Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    10    10m
+2026-12-27T23:44:33Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:44:38Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:44:44Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:44:49Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:44:55Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:00Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:05Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:11Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:16Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:21Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:26Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    10m
+2026-12-27T23:45:31Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:45:37Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:45:42Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:45:47Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:45:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:45:57Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:46:03Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:46:08Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:46:13Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:46:18Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:46:23Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    11m
+2026-12-27T23:46:29Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:46:34Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:46:39Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:46:44Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:46:50Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:46:55Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:00Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:05Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:10Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:16Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:21Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:26Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    12m
+2026-12-27T23:47:31Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:47:36Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:47:41Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:47:47Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:47:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:47:57Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:48:02Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:48:08Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:48:13Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:48:19Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:48:24Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    13m
+2026-12-27T23:48:29Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    10    14m
+2026-12-27T23:48:35Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    5     14m
+2026-12-27T23:48:40Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    5     14m
+2026-12-27T23:48:45Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    5     14m
+2026-12-27T23:48:50Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     14m
+2026-12-27T23:48:56Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     14m
+2026-12-27T23:49:01Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     14m
+2026-12-27T23:49:07Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     14m
+2026-12-27T23:49:13Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     14m
+2026-12-27T23:49:18Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 3%/50%   2     10    2     14m
+2026-12-27T23:49:24Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 3%/50%   2     10    2     14m
+2026-12-27T23:49:29Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 3%/50%   2     10    2     15m
+2026-12-27T23:49:34Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 3%/50%   2     10    2     15m
+2026-12-27T23:49:39Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 3%/50%   2     10    2     15m
+2026-12-27T23:49:45Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     15m
+2026-12-27T23:49:51Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     15m
+2026-12-27T23:49:57Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     15m
+2026-12-27T23:50:03Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     15m
+2026-12-27T23:50:08Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     15m
+2026-12-27T23:50:14Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     15m
+2026-12-27T23:50:19Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     15m
+2026-12-27T23:50:25Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     15m
+2026-12-27T23:50:30Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:50:35Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:50:41Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:50:46Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:50:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:50:57Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:51:02Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:51:07Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:51:13Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:51:19Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:51:24Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     16m
+2026-12-27T23:51:30Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:51:35Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:51:40Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:51:46Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:51:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:51:59Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:52:05Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:52:10Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:52:15Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     17m
+2026-12-27T23:52:21Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 14%/50%   2     10    2     17m
+2026-12-27T23:52:26Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 14%/50%   2     10    2     17m
+2026-12-27T23:52:31Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     18m
+2026-12-27T23:52:37Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     18m
+2026-12-27T23:52:42Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     18m
+2026-12-27T23:52:47Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     18m
+2026-12-27T23:52:52Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     18m
+2026-12-27T23:52:58Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     18m
+2026-12-27T23:53:03Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     18m
+2026-12-27T23:53:08Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     18m
+2026-12-27T23:53:14Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     18m
+2026-12-27T23:53:19Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     18m
+2026-12-27T23:53:24Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     18m
+2026-12-27T23:53:30Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     19m
+2026-12-27T23:53:35Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:53:40Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:53:46Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:53:51Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     19m
+2026-12-27T23:53:56Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     19m
+2026-12-27T23:54:01Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     19m
+2026-12-27T23:54:06Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:54:12Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:54:17Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:54:22Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     19m
+2026-12-27T23:54:28Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     20m
+2026-12-27T23:54:33Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     20m
+2026-12-27T23:54:38Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     20m
+2026-12-27T23:54:43Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     20m
+2026-12-27T23:54:49Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     20m
+2026-12-27T23:54:54Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     20m
+2026-12-27T23:54:59Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 1%/50%   2     10    2     20m
+2026-12-27T23:55:05Z
+autoscaling-app   Deployment/autoscaling-app   cpu: 2%/50%   2     10    2     20m

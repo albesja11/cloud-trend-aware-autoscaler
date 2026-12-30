@@ -8,3 +8,4 @@ venv/
 experiments/jmeter/results/
 jmeter.log
 kind-run*.log
+experiments/results/**/report/
