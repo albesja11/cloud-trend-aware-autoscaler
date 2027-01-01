@@ -66,6 +66,7 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
     std_t = float(np.std(obs.requests))
     pods = pods_for(pred[1], p)
     state.reason = "following forecast"
+    cooldown_requested = False
 
     # Lines 1-3: cooling down, keep the current pod count.
     if state.cdt > 0:
@@ -89,13 +90,15 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
                 state.flag += 1                                  # chaotic: watch another period
                 state.reason = f"pods behind, traffic erratic, watching ({state.flag}/2)"
         elif mean_t > p.k_under * pred[0] and std_t <= p.k_std:
-            state.cdt, state.flag = p.cooldown, 0
+            state.flag = 0
+            cooldown_requested = True
             pods = pods_for(mean_t, p)                           # stable but under-predicted
             state.reason = "pods behind, traffic above forecast"
 
         if state.flag == 2:                                      # bumpy two periods running
             pods = pods_for(mean_t + std_t, p)
-            state.cdt, state.flag = p.cooldown, 0
+            state.flag = 0
+            cooldown_requested = True
             state.reason = "pods behind 2 checks running: sized for peak"
     else:
         state.flag = 0
@@ -108,15 +111,21 @@ def detect_trend(pred: list[float], obs: Observation, current_pods: int,
     if obs.over > p.n_over:
         if mean_t < p.k_over * pred[0] and std_t > p.k_std:
             if trend_direction(obs.requests) == "down":
-                state.cdt = p.cooldown
+                cooldown_requested = True
                 pods = pods_for(mean_t + std_t, p)
                 state.reason = "pods idle, traffic falling"
         elif mean_t < p.k_over * pred[0] and std_t <= p.k_std:
-            state.cdt = p.cooldown
+            cooldown_requested = True
             pods = pods_for(mean_t, p)
             state.reason = "pods idle, traffic below forecast"
 
-    return _clamp(pods, p, state)
+    target = _clamp(pods, p, state)
+
+    # Start cooldown only when the final replica target changes.
+    if cooldown_requested and target != current_pods:
+        state.cdt = p.cooldown
+
+    return target
 
 def _clamp(pods: int, p: Params, state: State) -> int:
     """Keep the pod count within min_pods..max_pods, noting it in the reason."""

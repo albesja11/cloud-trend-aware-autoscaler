@@ -19,6 +19,15 @@ spec:
           ports:
             - containerPort: 5000
           readinessProbe:
-            httpGet: {path: /health, port: 5000}
+            httpGet:
+              path: /health
+              port: 5000
             initialDelaySeconds: 2
             periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
